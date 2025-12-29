@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Hub - OpenRouter Free</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Highlight.js para resaltar código -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/tokyo-night-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+</head>
+
+<body class="dark-mode">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" id="new-chat-btn">
+                    <i class="fa-solid fa-plus"></i> Nuevo Chat
+                </button>
+                <button id="toggle-sidebar-btn" class="icon-btn" title="Cerrar barra lateral">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+            <div class="chat-history">
+                <div class="history-header">
+                    <p class="history-label">Reciente</p>
+                    <div class="history-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="history-search-input" placeholder="Buscar chats...">
+                    </div>
+                </div>
+                <div class="history-list" id="chat-history-list">
+                    <!-- History items will be added here -->
+                </div>
+            </div>
+            <div class="sidebar-menu">
+                <button id="profile-btn" class="menu-item">
+                    <i class="fa-solid fa-user-gear"></i> Mi Perfil
+                </button>
+                <button id="knowledge-btn" class="menu-item">
+                    <i class="fa-solid fa-book"></i> Conocimientos
+                </button>
+            </div>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=User&background=random" alt="User">
+                    <span>Mi Cuenta</span>
+                </div>
+                <button id="settings-btn" title="Configuración">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="chat-area">
+            <header class="chat-header">
+                <button id="open-sidebar-btn" class="icon-btn" style="display: none;" title="Abrir barra lateral">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="model-selector-container">
+                    <div class="model-search-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="model-search"
+                            placeholder="Busca entre +200 modelos (GPT-4, Claude, Free)...">
+                        <select id="model-selector">
+                            <option value="openrouter/auto-free">Cargando catálogo de modelos...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div class="personality-selector">
+                        <select id="personality-mode">
+                            <option value="professional">👔 Profesional</option>
+                            <option value="coder">💻 Programador</option>
+                            <option value="creative">🎨 Creativo</option>
+                            <option value="translator">🌐 Traductor</option>
+                            <option value="teacher">🎓 Profesor</option>
+                        </select>
+                    </div>
+                    <button id="export-chat-btn" title="Exportar Chat (Markdown)"><i class="fa-solid fa-download"></i></button>
+                    <button id="clear-chat-btn" title="Borrar Conversación"><i class="fa-solid fa-trash-can"></i></button>
+                    <button id="continuous-voice-btn" title="Modo Conversación (Manos Libres)"><i class="fa-solid fa-headset"></i></button>
+                    <button id="voice-toggle" title="Silenciar/Activar Voz"><i class="fa-solid fa-volume-high"></i></button>
+                    <button id="theme-toggle"><i class="fa-solid fa-moon"></i></button>
+                </div>
+            </header>
+
+            <div class="messages-container" id="messages-container">
+                <!-- Welcome Message -->
+                <div class="welcome-screen" id="welcome-screen">
+                    <div class="voice-visualizer" id="voice-visualizer">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+                    <h1 class="gradient-text">¿En qué puedo ayudarte hoy?</h1>
+                    <div class="suggestion-grid">
+                        <div class="suggestion-card" onclick="setPrompt('Explícame la relatividad de forma sencilla')">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <p>Explícame la relatividad</p>
+                        </div>
+                        <div class="suggestion-card"
+                            onclick="setPrompt('Escribe un poema sobre la inteligencia artificial')">
+                            <i class="fa-solid fa-pen-nib"></i>
+                            <p>Escribe un poema</p>
+                        </div>
+                        <div class="suggestion-card" onclick="setPrompt('Cómo crear una página web moderna')">
+                            <i class="fa-solid fa-code"></i>
+                            <p>Crear una web moderna</p>
+                        </div>
+                        <div class="suggestion-card" onclick="setPrompt('Dame ideas de cenas saludables')">
+                            <i class="fa-solid fa-utensils"></i>
+                            <p>Ideas de cenas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="input-area">
+                <div class="input-container">
+                    <textarea id="user-input" placeholder="Escribe tu mensaje aquí..." rows="1"></textarea>
+                    <div class="input-tools">
+                        <button id="stop-btn" title="Detener" style="display: none;"><i class="fa-solid fa-stop"></i></button>
+                        <button id="attach-btn" title="Adjuntar"><i class="fa-solid fa-paperclip"></i></button>
+                        <button id="voice-btn" title="Hablar"><i class="fa-solid fa-microphone"></i></button>
+                        <button id="send-btn" title="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+                <p class="disclaimer">Esta interfaz utiliza modelos libres de OpenRouter. Los resultados pueden no ser
+                    exactos.</p>
+            </footer>
+        </main>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content large">
+            <h2>Mi Perfil Personal</h2>
+            <p>Escribe aquí todo lo que la IA debe saber sobre ti. Esta información se enviará como contexto en cada
+                mensaje.</p>
+            <textarea id="profile-textarea"
+                placeholder="Ejemplo: Me llamo Juan, soy desarrollador de Python en Madrid. Mis hobbies son la escalada y el cine de ciencia ficción..."></textarea>
+            <div class="modal-actions">
+                <button id="save-profile" class="primary-btn">Guardar Perfil</button>
+                <button onclick="document.getElementById('profile-modal').style.display='none'"
+                    class="secondary-btn">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Knowledge Base Modal -->
+    <div id="knowledge-modal" class="modal">
+        <div class="modal-content large">
+            <h2>Base de Conocimientos (RAG Lite)</h2>
+            <p>Sube archivos (.txt) o introduce una URL para que la IA los use como referencia.</p>
+
+            <div class="url-input-group">
+                <input type="url" id="knowledge-url" placeholder="https://ejemplo.com/noticia">
+                <button id="add-url-btn" class="primary-btn">Extraer Web</button>
+            </div>
+
+            <div class="upload-section">
+                <input type="file" id="knowledge-upload" accept=".txt,.md,.js,.py,.html,.css,.json,.csv" multiple>
+                <label for="knowledge-upload" class="upload-label">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Seleccionar Archivos
+                </label>
+            </div>
+            <div id="file-list" class="file-list">
+                <!-- List of uploaded files -->
+            </div>
+            <div class="modal-actions">
+                <button id="clear-knowledge" class="danger-btn">Borrar Todo</button>
+                <button onclick="document.getElementById('knowledge-modal').style.display='none'"
+                    class="secondary-btn">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Key Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <h2>Configuración de API</h2>
+            <p>Introduce tu API Key de OpenRouter:</p>
+            <input type="password" id="api-key-input" placeholder="sk-or-v1-...">
+            
+            <div style="margin-top: 20px;">
+                <p>Voz del Asistente:</p>
+                <div style="display: flex; gap: 10px;">
+                    <select id="voice-selector" class="primary-select" style="flex: 1; padding: 10px; border-radius: 8px; background: #131314; color: white; border: 1px solid var(--border-color);">
+                        <option value="">Cargando voces...</option>
+                    </select>
+                    <button id="test-voice-btn" class="secondary-btn" style="padding: 10px;"><i class="fa-solid fa-play"></i></button>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button id="save-settings" class="primary-btn">Guardar</button>
+                <button id="close-modal" class="secondary-btn">Cerrar</button>
+            </div>
+            <p class="small-text">Tu API Key se guarda localmente en tu navegador.</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
